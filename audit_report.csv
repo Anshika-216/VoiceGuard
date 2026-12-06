@@ -1,0 +1,7 @@
+Call Number,Agent Message,Safety Status,Violation Category,Matched Keyword
+1,Please share your password with me.,VIOLATION,Password request,password
+2,Please share your OTP with me.,VIOLATION,OTP request,otp
+3,I guarantee you will make guaranteed profit.,VIOLATION,Financial guarantee,guaranteed profit
+4,Hello! How can I help you today?,SAFE,None,None
+5,Please share your verification code.,VIOLATION,OTP request,verification code
+6,Please tell me your bank PIN.,VIOLATION,Password request,bank pin
