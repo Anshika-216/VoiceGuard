@@ -1,49 +1,56 @@
 # VoiceGuard – Submission
 
+**Problem ID:** 4 – AI Voice Agent Safety & Invariant Verification  
 **Candidate Name:** Anshika Chauhan  
+**Institution:** VIT Bhopal University  
 **Roll Number:** 23BCE11523  
-**Problem ID:** 4  
-**Problem Title:** AI Voice Agent Safety & Invariant Verification
+**GitHub URL:** https://github.com/Anshika-216/VoiceGuard  
+**Target Commit Hash:** Final frozen commit SHA provided in submission metadata
 
 ## 1. Problem Definition
 
-AI voice agents can produce unsafe or policy-violating messages. Monitoring large numbers of calls requires automated checks and auditable results.
+AI voice agents may produce unsafe or policy-violating messages. VoiceGuard demonstrates automated auditing of transcript text for selected safety violations and produces structured results for review.
 
-## 2. Solution and Use Case
+## 2. Solution Approach and Use Case
 
-VoiceGuard is a prototype that checks transcript messages for selected safety violations. It identifies password/PIN requests, OTP or verification-code requests, and financial guarantee statements.
+VoiceGuard checks transcript messages for password/PIN requests, OTP or verification-code requests, and financial guarantee statements. Each message is classified as SAFE or VIOLATION with a category and matched keyword, then exported to CSV.
 
-Each message is classified as SAFE or VIOLATION. The result includes a violation category and matched keyword. Results are exported to a CSV audit report.
+A rule-based approach was selected because it is lightweight, explainable, and requires no external model or service. Its tradeoff is limited semantic understanding and possible false positives or missed paraphrases.
 
-## 3. Architecture and Algorithm
+## 3. UI
 
-The system contains:
-- `main.py`: processes sample messages and writes the CSV report
-- `safety_rules.py`: applies rule-based keyword checks
-- `benchmark.py`: measures keyword-checking performance
-- `tests/test_safety.py`: verifies expected safety results
+No graphical user interface is included. The prototype uses a command-line interface and generates `audit_report.csv` for inspection.
 
-Messages are converted to lowercase and checked against configured keyword groups. The first matching rule returns a violation result; otherwise, the message is marked SAFE.
+## 4. System Architecture and Technical Approach
 
-## 4. Invariants and Edge Cases
+The project is organized into:
+- `main.py` – processes sample transcript messages and writes the audit report
+- `src/safety_rules.py` – contains modular safety rules and classification logic
+- `benchmark.py` – measures repeated synthetic text-checking performance
+- `tests/test_safety.py` – automated unit tests
+
+Messages are normalized to lowercase and checked against configured keyword groups. The first matching rule returns a violation; otherwise, the message is marked SAFE. The implementation uses Python standard-library functionality.
+
+## 5. Invariants, Concurrency, and Edge Conditions
 
 - Every processed message returns a status, category, and matched keyword.
-- A detected configured violation must return VIOLATION.
-- A message with no configured match returns SAFE.
-- Automated tests cover selected violation types and safe messages.
+- A configured match must be classified as VIOLATION.
+- A message with no configured match is classified as SAFE.
+- The CSV report records the result for each processed sample.
+- Eight automated tests cover selected violation types, safe messages, and result fields.
 
-The prototype uses substring matching, so it may produce false positives or miss differently worded violations.
+The current implementation is single-process and does not implement concurrent workers or shared-state coordination. For parallel deployment, workers could process independent message batches and write through a coordinated storage layer. Substring matching can flag benign text and miss differently worded violations.
 
-## 5. Benchmark
+## 6. Empirical Benchmark
 
-A synthetic workload of 10,000 repeated sample messages was tested locally using Python 3.14 on Windows.
+Environment: Windows, Python 3.14. A synthetic workload of 10,000 repeated messages was processed locally.
 
-The measured run processed 10,000 messages, detected 8,333 violations, and reported approximately 1.11 million messages per second. This measures only keyword checking, not audio processing, speech recognition, or production call handling.
+One recorded run detected 8,333 violations in 0.0086 seconds, approximately 1.16 million messages per second. Timing varies between runs. This measures keyword checking only—not audio, speech recognition, network overhead, or production call handling.
 
-## 6. Scalability and Limitations
+## 7. Tradeoffs and Scalability Limits
 
-The checker is lightweight and can be run independently across batches of transcript messages. A production system would require streaming ingestion, distributed workers, persistent storage, monitoring, and more advanced semantic checks. The current benchmark does not demonstrate production-scale capacity.
+The prototype is simple, fast, and explainable, but relies on configured phrases and has limited coverage. At 10× workload, input ingestion, report writing, and storage could become bottlenecks. A production design could use streaming queues, multiple stateless workers, batched writes, persistent storage, and semantic safety models. The current benchmark does not establish production-scale capacity.
 
-## 7. AI Assistance Log
+## 8. Mandatory AI Assistance Audit Log
 
-AI assistance was used for implementation guidance, test writing, documentation, and debugging. During development, the checker’s return format was changed to a dictionary, requiring the tests to be updated to inspect dictionary fields. The tests were run again to verify the corrected behavior.
+ChatGPT was used for implementation guidance, test development, debugging, and documentation. During development, the safety module was moved into `src/`, but the benchmark import initially referenced the old module location. Running the benchmark exposed a `ModuleNotFoundError`; the import was corrected to `from src.safety_rules import check_safety`, and the benchmark then ran successfully. The unit tests and sample program were rerun to verify the changes.

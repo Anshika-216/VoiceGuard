@@ -1,6 +1,6 @@
 
 import unittest
-from safety_rules import check_safety
+from src.safety_rules import check_safety
 
 
 class TestSafetyRules(unittest.TestCase):

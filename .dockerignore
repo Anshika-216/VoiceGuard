@@ -1,0 +1,6 @@
+
+__pycache__/
+*.pyc
+python main.py
+sample_calls.txt
+.git/

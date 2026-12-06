@@ -1,39 +1,38 @@
-
 # VoiceGuard – AI Voice Agent Safety & Compliance Monitor
 
 **Candidate:** Anshika Chauhan  
+**Institution:** VIT Bhopal University  
 **Problem ID:** 4  
 **Problem Title:** AI Voice Agent Safety & Invariant Verification
 
-## Problem
+## 1. Problem
 
-AI voice agents may produce unsafe or policy-violating messages. VoiceGuard is a prototype that checks agent transcript messages for selected safety violations and creates an audit report.
+AI voice agents may produce unsafe or policy-violating messages. VoiceGuard is a prototype that audits transcript text for selected safety violations and generates a CSV report.
 
-## Solution
+This prototype processes text transcripts; it does not perform live audio processing or speech recognition.
 
-VoiceGuard uses a rule-based keyword checker to detect:
+## 2. Solution
+
+VoiceGuard uses a modular, rule-based checker to identify:
 - Password and PIN requests
 - OTP and verification-code requests
 - Financial guarantee statements
 
-For each message, it returns:
-- Safety status
-- Violation category
-- Matched keyword
+For each message, it records the safety status, violation category, and matched keyword in `audit_report.csv`.
 
-The results are saved in a CSV audit report.
-
-## Project Structure
+## 3. Project Structure
 
 - `main.py` – Processes sample messages and generates the audit report
-- `safety_rules.py` – Contains the safety checking rules
-- `benchmark.py` – Runs a synthetic performance benchmark
-- `tests/test_safety.py` – Automated safety tests
-- `audit_report.csv` – Sample audit output
+- `src/safety_rules.py` – Contains modular safety-checking rules
+- `benchmark.py` – Runs a synthetic text-processing benchmark
+- `tests/test_safety.py` – Automated unit tests
+- `Dockerfile` – Container configuration
 
-## How to Run
+## 4. How to Run
 
-Run the sample messages and generate the audit report:
+Requirements: Python 3.14 or compatible Python 3 version. The project uses only the Python standard library.
+
+Run the sample workload:
 
 ```bash
 python main.py
@@ -45,27 +44,20 @@ Run automated tests:
 python -m unittest discover -s tests
 ```
 
-Run the performance benchmark:
+Run the benchmark:
 
 ```bash
 python benchmark.py
 ```
 
-## Testing
+## 5. Testing and Benchmark
 
-The project includes 8 automated tests covering safety violations, safe messages, and result categories.
+The project includes 8 automated tests covering selected safety violations, safe messages, and result fields.
 
-## Performance Benchmark
+A synthetic workload of 10,000 repeated messages was benchmarked locally on Windows using Python 3.14. One recorded run processed 10,000 messages, detected 8,333 violations, and took 0.0086 seconds (approximately 1.16 million messages per second).
 
-A synthetic workload of 10,000 messages was processed.
+This measures keyword checking only—not audio processing, speech recognition, network overhead, or production-scale call handling. Results vary between runs.
 
-- Messages processed: 10,000
-- Violations detected: 8,333
-- Time taken: 0.009 seconds
-- Throughput: approximately 1.11 million messages per second
+## 6. Limitations
 
-This benchmark measures keyword checking on repeated synthetic messages in a local environment. It does not measure audio processing, speech recognition, or production-scale call handling.
-
-## Limitations
-
-VoiceGuard is a rule-based prototype. It detects configured keywords and phrases and may miss violations expressed using different wording. It is not a complete semantic safety model.
+VoiceGuard is a rule-based prototype. Substring matching may produce false positives and may miss violations expressed using different wording. It is not a complete semantic safety model and does not demonstrate production capacity for 100,000 daily calls.

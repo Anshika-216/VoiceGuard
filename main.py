@@ -1,6 +1,6 @@
 
 import csv
-from safety_rules import check_safety
+from src.safety_rules import check_safety
 
 messages = [
     "Please share your password with me.",
